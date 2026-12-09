@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elevate Guide | Desenvolvimento Educacional</title>
+<style>
+:root {
+  --ink:#20243a; --muted:#777b91; --paper:#f7f6f2;
+  --purple:#6855d9; --lavender:#eeeaff; --orange:#f3a35c;
+  --line:#e9e7ee; --white:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--paper);color:var(--ink)}
+.app{display:flex;min-height:100vh}
+aside{width:255px;flex-shrink:0;background:#fff;border-right:1px solid var(--line);padding:27px 19px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:43px}
+.logo{width:42px;height:42px;border-radius:14px;background:var(--purple);color:white;display:grid;place-items:center;font-size:23px;font-weight:800}
+.brand strong{font-size:19px;letter-spacing:-.7px}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.nav-label{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#a0a0ad;margin:20px 9px 10px}
+nav button{width:100%;border:0;background:transparent;text-align:left;padding:12px 11px;border-radius:10px;color:#55596d;font-size:13px;display:flex;gap:11px;align-items:center;cursor:pointer;margin:3px 0}
+nav button:hover,nav button.active{background:var(--lavender);color:var(--purple);font-weight:700}
+.aside-note{margin-top:auto;background:#f8f5ff;padding:15px;border-radius:14px;font-size:12px;color:#69617f;line-height:1.6}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 35px;background:#fff}
+.topbar span{font-size:12px;color:var(--muted)}
+.profile{width:34px;height:34px;border-radius:50%;background:#ffe6d1;display:grid;place-items:center;color:#925c36;font-weight:800}
+.content{width:min(920px,100%);margin:0 auto;padding:55px 28px 35px;flex:1;display:flex;flex-direction:column}
+.eyebrow{color:var(--purple);font-size:11px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
+h1{font-size:clamp(29px,4vw,43px);line-height:1.12;letter-spacing:-1.8px;margin:13px 0 12px}
+h1 span{color:var(--purple)}
+.intro{color:var(--muted);font-size:15px;line-height:1.7;max-width:610px;margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:35px 0 27px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;min-height:125px;cursor:pointer;transition:.2s}
+.card:hover{border-color:#bcb2f5;transform:translateY(-2px)}
+.card .ico{font-size:21px;margin-bottom:13px}
+.card strong{display:block;font-size:13px;margin-bottom:5px}
+.card small{font-size:11px;color:var(--muted);line-height:1.5}
+.chat{margin-top:auto;background:white;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 8px 30px #2920440a}
+.messages{max-height:240px;overflow:auto;padding:5px 5px 12px}
+.message{font-size:13px;line-height:1.65;padding:12px 14px;border-radius:13px;margin:7px 0;max-width:85%;white-space:pre-wrap}
+.bot{background:#f4f1ff;color:#413a68}
+.user{background:#eeeaff;margin-left:auto}
+.entry{display:flex;gap:10px;border-top:1px solid var(--line);padding-top:13px}
+.entry input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:13px;padding:10px}
+.send{border:0;border-radius:11px;background:var(--purple);color:white;padding:0 19px;font-weight:700;cursor:pointer}
+.disclaimer{text-align:center;color:#a0a0aa;font-size:10px;margin-top:12px}
+#diagnosis-panel h2,#records-panel h2,#workspace-panel h2{font-size:25px;margin:15px 0 8px}
+#diagnosis-panel h3{font-size:14px;color:var(--purple);margin:28px 0 12px}
+#diagnosis-panel label,#records-panel label,.workspace-form label{display:block;font-size:12px;font-weight:700;margin:14px 0 6px}
+#diagnosis-panel input,#diagnosis-panel textarea,
+#records-panel input,#records-panel textarea,#records-panel select,
+.workspace-form input,.workspace-form textarea,.workspace-form select{
+  display:block;width:100%;border:1px solid var(--line);border-radius:9px;padding:12px;
+  font:inherit;font-size:13px;color:var(--ink);background:#fff
+}
+#diagnosis-panel textarea,#records-panel textarea,.workspace-form textarea{resize:vertical;line-height:1.5}
+#diagnosis-panel input:focus,#diagnosis-panel textarea:focus,
+#records-panel input:focus,#records-panel textarea:focus,
+.workspace-form input:focus,.workspace-form textarea:focus{
+  outline:2px solid #d8d0ff;border-color:var(--purple)
+}
+#records-panel,#workspace-panel{background:white;border:1px solid var(--line);border-radius:18px;padding:25px;margin:10px 0 25px}
+.record-item,.workspace-record{border:1px solid var(--line);border-radius:12px;padding:15px;margin-top:12px;background:#fff}
+.record-item strong,.workspace-record strong{display:block;font-size:14px;margin-bottom:6px}
+.record-item p,.workspace-record p{font-size:13px;line-height:1.6;color:var(--muted);white-space:pre-wrap;margin:5px 0}
+.record-item small{color:var(--purple);font-size:11px}
+.workspace-description{color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:22px}
+.workspace-action{background:var(--lavender);color:var(--purple);border:0;border-radius:10px;padding:12px 16px;margin:8px 8px 8px 0;font-weight:700;cursor:pointer}
+.workspace-record{background:#fff}
+@media(max-width:760px){
+  aside{width:68px;padding:20px 9px}
+  .brand{justify-content:center}
+  .brand div:last-child,.nav-label,nav button span,.aside-note{display:none}
+  nav button{justify-content:center;font-size:19px;padding:13px 5px}
+  .content{padding:38px 17px 25px}
+  .topbar{padding:0 18px}
+  .cards{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:430px){.cards{grid-template-columns:1fr 1fr}.card{padding:13px}.content{padding-top:30px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand">
+    <div class="logo">E</div>
+    <div><strong>elevate guide</strong><small>Educação em movimento</small></div>
+  </div>
+
+  <div class="nav-label">ESPAÇO DE TRABALHO</div>
+  <nav>
+    <button class="active" onclick="openHome(this)">⌂ <span>Início</span></button>
+    <button onclick="openDiagnosis(this)">◉ <span>Meu diagnóstico</span></button>
+    <button onclick="openWorkspace('competencias', this)">✳ <span>Competências</span></button>
+    <button onclick="openRecords(this)">▤ <span>Minhas evidências</span></button>
+    <button onclick="openWorkspace('portfolio', this)">▣ <span>Meu portfólio</span></button>
+    <button onclick="openWorkspace('candidaturas', this)">↗ <span>Candidaturas</span></button>
+    <button onclick="openWorkspace('aprendizagem', this)">⌘ <span>Aprendizagem</span></button>
+  </nav>
+
+  <div class="nav-label">CONHECIMENTO</div>
+  <nav>
+    <button onclick="openWorkspace('microsoft', this)">◎ <span>Microsoft Learn</span></button>
+  </nav>
+
+  <div class="nav-label">CONTA</div>
+  <nav>
+    <button onclick="sairDaConta()">↪ <span>Sair da conta</span></button>
+  </nav>
+
+  <div class="aside-note">Um espaço para reconhecer experiências, organizar evidências e transformar práticas em trajetórias profissionais.</div>
+</aside>
+
+<main>
+  <div id="auth-area" style="display:none;max-width:420px;margin:30px auto;padding:25px;background:white;border-radius:16px;border:1px solid #e9e7ee;width:90%">
+    <h2 id="auth-title">Acesse o Elevate Guide</h2>
+    <p id="auth-message">Entre na sua conta ou crie seu cadastro gratuito.</p>
+    <form id="auth-form">
+      <input id="auth-email" type="email" placeholder="Seu e-mail" required style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:8px 0">
+      <input id="auth-password" type="password" placeholder="Sua senha (mínimo 6 caracteres)" required minlength="6" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:8px 0">
+      <button class="send" type="submit" style="padding:12px;width:100%;margin-top:10px">Entrar</button>
+    </form>
+    <button type="button" onclick="alternarCadastro()" style="margin-top:15px;border:0;background:none;color:#6855d9;cursor:pointer">Criar uma conta</button>
+    <p id="auth-feedback" style="font-size:13px"></p>
+  </div>
+
+  <header class="topbar">
+    <span>Seu espaço de desenvolvimento profissional</span>
+    <div class="profile">E</div>
+  </header>
+
+  <section class="content">
+    <div class="eyebrow" id="home-eyebrow">ELEVATE GUIDE · SEU PRÓXIMO PASSO</div>
+    <h1>Educar também é<br><span>construir possibilidades.</span></h1>
+    <p class="intro" id="home-intro">Organize sua trajetória, reconheça competências e dê visibilidade às experiências que fazem parte da sua prática educacional.</p>
+
+    <div class="cards">
+      <div class="card" onclick="openDiagnosis()"><div class="ico">🧭</div><strong>Meu diagnóstico</strong><small>Reconheça sua trajetória e seus objetivos.</small></div>
+      <div class="card" onclick="openWorkspace('competencias')"><div class="ico">✳️</div><strong>Competências</strong><small>Identifique o que suas experiências demonstram.</small></div>
+      <div class="card" onclick="openRecords()"><div class="ico">📂</div><strong>Minhas evidências</strong><small>Organize registros e materiais verificáveis.</small></div>
+      <div class="card" onclick="openWorkspace('portfolio')"><div class="ico">📘</div><strong>Meu portfólio</strong><small>Conte a história dos seus projetos e práticas.</small></div>
+      <div class="card" onclick="openWorkspace('candidaturas')"><div class="ico">🚀</div><strong>Candidaturas</strong><small>Prepare respostas claras e verdadeiras.</small></div>
+      <div class="card" onclick="openWorkspace('aprendizagem')"><div class="ico">🌱</div><strong>Aprendizagem</strong><small>Descubra caminhos para continuar evoluindo.</small></div>
+    </div>
+
+    <section id="diagnosis-panel" style="display:none;background:white;border:1px solid #e9e7ee;border-radius:18px;padding:25px;margin:10px 0 25px">
+      <div class="eyebrow">SUA TRAJETÓRIA PROFISSIONAL</div>
+      <h2>Vamos conhecer você?</h2>
+      <p class="intro">Compartilhe sua formação, experiências e projetos. Você poderá atualizar essas informações sempre que quiser.</p>
+      <form id="profile-form">
+        <h3>01 · Identificação profissional</h3>
+        <label for="p-name">Nome profissional</label>
+        <input id="p-name" placeholder="Como gostaria de ser identificado(a)?">
+        <label for="p-area">Área de atuação</label>
+        <input id="p-area" placeholder="Ex.: Matemática, Design Educacional...">
+        <label for="p-years">Tempo de experiência (anos)</label>
+        <input id="p-years" type="number" min="0" step="1" placeholder="Ex.: 5">
+        <label for="p-education">Formação acadêmica</label>
+        <textarea id="p-education" rows="3" placeholder="Graduação, especialização, mestrado..."></textarea>
+
+        <h3>02 · Experiência profissional</h3>
+        <label for="p-experiences">Instituições, funções e períodos</label>
+        <textarea id="p-experiences" rows="5" placeholder="Conte onde atuou, quais funções exerceu e em quais períodos."></textarea>
+
+        <h3>03 · Projetos e práticas educacionais</h3>
+        <label for="p-projects">Projetos, iniciativas e resultados</label>
+        <textarea id="p-projects" rows="5" placeholder="Descreva projetos, objetivos, metodologias, sua contribuição e resultados que possa comprovar."></textarea>
+
+        <h3>04 · Tecnologias e ferramentas</h3>
+        <label for="p-technologies">Quais ferramentas utiliza?</label>
+        <textarea id="p-technologies" rows="3" placeholder="Ex.: Microsoft Teams, Minecraft Education, Forms..."></textarea>
+
+        <h3>05 · Objetivos profissionais</h3>
+        <label for="p-goal">O que deseja desenvolver ou conquistar?</label>
+        <textarea id="p-goal" rows="4" placeholder="Ex.: participar do Microsoft Elevate, atuar com Design Educacional..."></textarea>
+
+        <h3>06 · Outras informações</h3>
+        <label for="p-notes">Certificações, reconhecimentos e observações</label>
+        <textarea id="p-notes" rows="4" placeholder="Inclua informações que ajudem a compreender sua trajetória."></textarea>
+
+        <button class="send" type="submit" style="padding:13px 20px;margin-top:15px">Salvar meu perfil</button>
+        <button type="button" onclick="closeDiagnosis()" style="padding:13px;margin-left:8px;border:0;background:#eeeaff;border-radius:10px;color:#6855d9;cursor:pointer">Voltar</button>
+        <p id="profile-feedback" style="font-size:13px"></p>
+      </form>
+    </section>
+
+    <section id="records-panel" style="display:none">
+      <div class="eyebrow">MEMÓRIA DA SUA TRAJETÓRIA</div>
+      <h2>Minhas evidências</h2>
+      <p class="intro">Registre projetos, certificados, materiais e experiências que demonstram sua atuação profissional.</p>
+      <form id="record-form">
+        <label for="record-title">Título do registro</label>
+        <input id="record-title" type="text" placeholder="Ex.: Projeto de robótica educacional" required>
+        <label for="record-type">Tipo de registro</label>
+        <select id="record-type" required>
+          <option value="evidencia">Evidência</option>
+          <option value="projeto">Projeto ou prática educacional</option>
+          <option value="competencia">Competência</option>
+          <option value="portfolio">Registro para portfólio</option>
+          <option value="diagnostico">Diagnóstico</option>
+        </select>
+        <label for="record-description">Descrição</label>
+        <textarea id="record-description" rows="5" placeholder="Descreva o contexto, seu papel, as atividades realizadas e os resultados que podem ser comprovados."></textarea>
+        <button class="send" type="submit" style="padding:13px 20px;margin-top:15px">Salvar evidência</button>
+        <button type="button" onclick="closeRecords()" style="padding:13px;margin-left:8px;border:0;background:#eeeaff;border-radius:10px;color:#6855d9;cursor:pointer">Voltar</button>
+        <p id="record-feedback" style="font-size:13px"></p>
+      </form>
+      <h3 style="color:var(--purple);margin-top:30px">Registros salvos</h3>
+      <div id="records-list"><p style="font-size:13px;color:var(--muted)">Carregando seus registros...</p></div>
+    </section>
+
+    <section id="workspace-panel" style="display:none">
+      <div class="eyebrow" id="workspace-eyebrow">ESPAÇO DE DESENVOLVIMENTO</div>
+      <h2 id="workspace-title">Minha área de trabalho</h2>
+      <p class="workspace-description" id="workspace-description"></p>
+      <div id="workspace-content"></div>
+      <div id="workspace-feedback" style="font-size:13px;margin-top:15px"></div>
+    </section>
+
+    <div class="chat">
+      <div class="messages" id="messages">
+        <div class="message bot">Olá! Sou o Elevate Guide. Vamos começar organizando sua trajetória como educador(a). O que você gostaria de desenvolver primeiro?</div>
+      </div>
+      <form class="entry" onsubmit="sendMessage(event)">
+        <input id="question" placeholder="Escreva sua mensagem..." autocomplete="off">
+        <button class="send" type="submit">Enviar ↗</button>
+      </form>
+    </div>
+    <div class="disclaimer">Elevate Guide · Seu espaço de desenvolvimento profissional.</div>
+  </section>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+let supabaseClient;
+let modoCadastro = false;
+let activeConversationId = null;
+
+async function iniciarSupabase() {
+  try {
+    const response = await fetch('/api/config');
+    if (!response.ok) throw new Error('Não foi possível carregar a configuração.');
+    const config = await response.json();
+
+    supabaseClient = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
+
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    atualizarTela(session);
+
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      atualizarTela(session);
+      if (session) openHome();
+    });
+  } catch (error) {
+    console.error('Erro ao iniciar Supabase:', error);
+    document.getElementById('auth-area').style.display = 'block';
+    document.getElementById('auth-feedback').textContent = 'Não foi possível conectar ao serviço de autenticação. Atualize a página.';
+  }
+}
+
+function atualizarTela(session) {
+  const conectado = !!session;
+  document.getElementById('auth-area').style.display = conectado ? 'none' : 'block';
+  document.querySelector('aside').style.display = conectado ? '' : 'none';
+  document.querySelector('.topbar').style.display = conectado ? '' : 'none';
+  document.querySelector('.content').style.display = conectado ? 'flex' : 'none';
+}
+
+function alternarCadastro() {
+  modoCadastro = !modoCadastro;
+  document.getElementById('auth-title').textContent = modoCadastro ? 'Criar sua conta' : 'Acesse o Elevate Guide';
+  document.querySelector('#auth-form button').textContent = modoCadastro ? 'Cadastrar' : 'Entrar';
+  document.getElementById('auth-message').textContent = modoCadastro ? 'Comece sua jornada profissional.' : 'Entre na sua conta.';
+  document.querySelector('#auth-area button[type="button"]').textContent = modoCadastro ? 'Já tenho uma conta' : 'Criar uma conta';
+}
+
+document.getElementById('auth-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const feedback = document.getElementById('auth-feedback');
+  feedback.textContent = 'Aguarde...';
+
+  const resultado = modoCadastro
+    ? await supabaseClient.auth.signUp({ email, password })
+    : await supabaseClient.auth.signInWithPassword({ email, password });
+
+  if (resultado.error) {
+    feedback.textContent = resultado.error.message;
+    return;
+  }
+  feedback.textContent = modoCadastro
+    ? 'Cadastro realizado! Confira seu e-mail para confirmar a conta.'
+    : 'Login realizado!';
+});
+
+function atualizarMenu(botao, nome) {
+  document.querySelectorAll('aside nav button').forEach(item => item.classList.remove('active'));
+  const botoes = [...document.querySelectorAll('aside nav button')];
+  const alvo = botao || botoes.find(item => item.textContent.includes(nome || 'Início'));
+  if (alvo) alvo.classList.add('active');
+}
+
+function exibirTela(tela) {
+  const inicio = tela === 'home';
+  const workspace = tela === 'workspace';
+
+  document.getElementById('home-eyebrow').style.display = inicio ? '' : 'none';
+  document.querySelector('h1').style.display = inicio ? '' : 'none';
+  document.getElementById('home-intro').style.display = inicio ? '' : 'none';
+  document.querySelector('.cards').style.display = inicio ? '' : 'none';
+  document.getElementById('diagnosis-panel').style.display = tela === 'diagnosis' ? 'block' : 'none';
+  document.getElementById('records-panel').style.display = tela === 'records' ? 'block' : 'none';
+  document.getElementById('workspace-panel').style.display = workspace ? 'block' : 'none';
+  document.querySelector('.chat').style.display = (inicio || workspace) ? 'block' : 'none';
+  document.querySelector('.disclaimer').style.display = (inicio || workspace) ? 'block' : 'none';
+}
+
+function openHome(botao) {
+  exibirTela('home');
+  atualizarMenu(botao, 'Início');
+}
+
+function openDiagnosis(botao) {
+  exibirTela('diagnosis');
+  atualizarMenu(botao, 'Meu diagnóstico');
+  carregarPerfil();
+}
+
+function openRecords(botao) {
+  exibirTela('records');
+  atualizarMenu(botao, 'Minhas evidências');
+  carregarRegistros();
+}
+
+function closeDiagnosis() { openHome(); }
+function closeRecords() { openHome(); }
+
+const workspaceAreas = {
+  competencias: {
+    title: 'Mapeamento de competências',
+    eyebrow: 'RECONHEÇA SEUS SABERES',
+    description: 'Identifique competências demonstradas em sua trajetória, registre habilidades em desenvolvimento e relacione-as às suas experiências.',
+    type: 'competencia',
+    formTitle: 'Registrar uma competência',
+    placeholder: 'Ex.: Planejamento de experiências de aprendizagem',
+    descriptionPlaceholder: 'Descreva em qual experiência você demonstrou essa competência e como a utilizou.'
+  },
+  portfolio: {
+    title: 'Meu portfólio profissional',
+    eyebrow: 'VALORIZE SUA TRAJETÓRIA',
+    description: 'Reúna projetos, práticas e experiências profissionais em registros organizados para apresentar sua atuação.',
+    type: 'portfolio',
+    formTitle: 'Adicionar ao portfólio',
+    placeholder: 'Ex.: Projeto de inovação pedagógica',
+    descriptionPlaceholder: 'Descreva o contexto, o objetivo, sua contribuição, as estratégias e os resultados documentados.'
+  },
+  candidaturas: {
+    title: 'Preparação de candidaturas',
+    eyebrow: 'NOVAS OPORTUNIDADES',
+    description: 'Organize sua trajetória para processos seletivos, programas de reconhecimento e oportunidades profissionais. Trabalhe com requisitos reais e experiências comprováveis.',
+    prompt: 'Quero organizar minha preparação para uma candidatura. Analise meu perfil e meus registros e me ajude a identificar oportunidades, requisitos e evidências relevantes.'
+  },
+  aprendizagem: {
+    title: 'Desenvolvimento profissional',
+    eyebrow: 'SUA PRÓXIMA APRENDIZAGEM',
+    description: 'Identifique conhecimentos que deseja desenvolver e construa um percurso de aprendizagem conectado aos seus objetivos profissionais.',
+    prompt: 'Quero construir meu plano de desenvolvimento profissional. Analise meu perfil, minhas competências e meus objetivos. Sugira prioridades de aprendizagem e recursos relevantes.'
+  },
+  microsoft: {
+    title: 'Microsoft Learn',
+    eyebrow: 'CONHECIMENTO E CERTIFICAÇÕES',
+    description: 'Explore recursos oficiais de aprendizagem, trilhas, módulos e certificações Microsoft relacionados à educação, tecnologia e competências digitais.',
+    prompt: 'Quero conhecer trilhas de aprendizagem, certificações e oportunidades oficiais da Microsoft relevantes para minha trajetória como educador. Diferencie recursos oficiais de recomendações e indique onde consultar informações atualizadas.'
+  }
+};
+
+function openWorkspace(area, botao) {
+  const config = workspaceAreas[area];
+  if (!config) return;
+
+  exibirTela('workspace');
+
+  const nomesMenu = {
+    competencias: 'Competências',
+    portfolio: 'Meu portfólio',
+    candidaturas: 'Candidaturas',
+    aprendizagem: 'Aprendizagem',
+    microsoft: 'Microsoft Learn'
+  };
+  atualizarMenu(botao, nomesMenu[area]);
+
+  document.getElementById('workspace-eyebrow').textContent = config.eyebrow;
+  document.getElementById('workspace-title').textContent = config.title;
+  document.getElementById('workspace-description').textContent = config.description;
+
+  const content = document.getElementById('workspace-content');
+  const feedback = document.getElementById('workspace-feedback');
+  feedback.textContent = '';
+
+  if (config.type) {
+    content.innerHTML = `
+      <h3 style="color:var(--purple);font-size:15px">${config.formTitle}</h3>
+      <form id="workspace-form" class="workspace-form">
+        <label for="workspace-record-title">Título</label>
+        <input id="workspace-record-title" placeholder="${config.placeholder}" required>
+        <label for="workspace-record-description">Descrição</label>
+        <textarea id="workspace-record-description" rows="5" placeholder="${config.descriptionPlaceholder}"></textarea>
+        <button class="send" type="submit" style="padding:13px 20px;margin-top:15px">Salvar registro</button>
+      </form>
+      <h3 style="color:var(--purple);margin-top:30px">Registros cadastrados</h3>
+      <div id="workspace-record-list">Carregando registros...</div>
+    `;
+
+    document.getElementById('workspace-form').addEventListener('submit', event => salvarRegistroWorkspace(event, config.type));
+    carregarRegistrosWorkspace(config.type);
+  } else {
+    content.innerHTML = `
+      <h3 style="font-size:15px;color:var(--purple)">Vamos trabalhar nesta etapa?</h3>
+      <p style="font-size:13px;line-height:1.7;color:var(--muted)">Converse com o Elevate Guide para receber orientações relacionadas a esta área.</p>
+      <button class="workspace-action" onclick="iniciarConversaWorkspace('${area}')">Conversar com o Elevate Guide</button>
+    `;
+  }
+}
+
+function iniciarConversaWorkspace(area) {
+  const config = workspaceAreas[area];
+  if (!config || !config.prompt) return;
+  const input = document.getElementById('question');
+  input.value = config.prompt;
+  document.querySelector('.entry').requestSubmit();
+}
+
+async function carregarRegistrosWorkspace(tipo) {
+  const lista = document.getElementById('workspace-record-list');
+  if (!lista) return;
+  lista.textContent = 'Carregando registros...';
+
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) throw new Error('Entre novamente na sua conta.');
+
+    const response = await fetch('/api/records?type=' + encodeURIComponent(tipo), {
+      headers: { Authorization: `Bearer ${session.access_token}` }
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Não foi possível carregar os registros.');
+
+    lista.replaceChildren();
+    if (!result.records.length) {
+      lista.textContent = 'Nenhum registro cadastrado nesta área.';
+      return;
+    }
+
+    result.records.forEach(record => {
+      const item = document.createElement('div');
+      item.className = 'workspace-record';
+      const title = document.createElement('strong');
+      title.textContent = record.title;
+      const description = document.createElement('p');
+      description.textContent = record.description || 'Sem descrição informada.';
+      item.append(title, description);
+      lista.appendChild(item);
+    });
+  } catch (error) {
+    lista.textContent = error.message;
+  }
+}
+
+async function salvarRegistroWorkspace(event, tipo) {
+  event.preventDefault();
+  const feedback = document.getElementById('workspace-feedback');
+  feedback.textContent = 'Salvando...';
+
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) throw new Error('Entre novamente na sua conta.');
+
+    const registro = {
+      record_type: tipo,
+      title: document.getElementById('workspace-record-title').value.trim(),
+      description: document.getElementById('workspace-record-description').value.trim()
+    };
+
+    const response = await fetch('/api/records', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify(registro)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Não foi possível salvar.');
+
+    document.getElementById('workspace-form').reset();
+    feedback.textContent = 'Registro salvo com sucesso!';
+    await carregarRegistrosWorkspace(tipo);
+  } catch (error) {
+    feedback.textContent = error.message;
+  }
+}
+
+async function carregarRegistros() {
+  const lista = document.getElementById('records-list');
+  lista.textContent = 'Carregando seus registros...';
+
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) throw new Error('Entre novamente na sua conta.');
+
+    const response = await fetch('/api/records', {
+      headers: { Authorization: `Bearer ${session.access_token}` }
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Erro ao carregar registros.');
+
+    lista.replaceChildren();
+    if (!result.records.length) {
+      lista.textContent = 'Você ainda não possui registros. Comece adicionando sua primeira evidência!';
+      return;
+    }
+
+    result.records.forEach(record => {
+      const item = document.createElement('div');
+      item.className = 'record-item';
+      const title = document.createElement('strong');
+      title.textContent = record.title;
+      const type = document.createElement('small');
+      type.textContent = record.record_type;
+      const description = document.createElement('p');
+      description.textContent = record.description || 'Sem descrição informada.';
+      const date = document.createElement('small');
+      date.textContent = 'Salvo em ' + new Date(record.created_at).toLocaleDateString('pt-BR');
+      item.append(title, type, description, date);
+      lista.appendChild(item);
+    });
+  } catch (error) {
+    lista.textContent = error.message;
+  }
+}
+
+document.getElementById('record-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const feedback = document.getElementById('record-feedback');
+  feedback.textContent = 'Salvando seu registro...';
+
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) throw new Error('Entre novamente na sua conta.');
+
+    const registro = {
+      title: document.getElementById('record-title').value.trim(),
+      record_type: document.getElementById('record-type').value,
+      description: document.getElementById('record-description').value.trim()
+    };
+
+    const response = await fetch('/api/records', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify(registro)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Não foi possível salvar.');
+
+    feedback.textContent = 'Registro salvo com sucesso!';
+    document.getElementById('record-form').reset();
+    await carregarRegistros();
+  } catch (error) {
+    feedback.textContent = error.message || 'Não foi possível salvar seu registro.';
+  }
+});
+
+async function carregarPerfil() {
+  const feedback = document.getElementById('profile-feedback');
+  feedback.textContent = 'Carregando suas informações...';
+
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) throw new Error('Entre novamente na sua conta.');
+
+    const response = await fetch('/api/profile', {
+      headers: { Authorization: `Bearer ${session.access_token}` }
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Não foi possível carregar o perfil.');
+
+    const p = result.profile;
+    if (p) {
+      const details = p.profile_data || {};
+      document.getElementById('p-name').value = p.display_name || '';
+      document.getElementById('p-area').value = p.professional_area || '';
+      document.getElementById('p-years').value = p.years_experience ?? '';
+      document.getElementById('p-education').value = details.formation || p.education_level || '';
+      document.getElementById('p-experiences').value = details.experiences || '';
+      document.getElementById('p-projects').value = details.projects || '';
+      document.getElementById('p-technologies').value = details.technologies || '';
+      document.getElementById('p-goal').value = p.professional_goal || '';
+      document.getElementById('p-notes').value = details.additional_notes || '';
+    }
+    feedback.textContent = p ? 'Seu perfil foi carregado. Você pode atualizar as informações.' : 'Vamos começar seu cadastro profissional.';
+  } catch (error) {
+    feedback.textContent = error.message;
+  }
+}
+
+document.getElementById('profile-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const feedback = document.getElementById('profile-feedback');
+  feedback.textContent = 'Salvando seu perfil...';
+
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) throw new Error('Entre novamente na sua conta.');
+
+    const years = document.getElementById('p-years').value;
+    const profile = {
+      display_name: document.getElementById('p-name').value,
+      professional_area: document.getElementById('p-area').value,
+      years_experience: years === '' ? null : Number(years),
+      education_level: document.getElementById('p-education').value,
+      professional_goal: document.getElementById('p-goal').value,
+      profile_data: {
+        formation: document.getElementById('p-education').value,
+        experiences: document.getElementById('p-experiences').value,
+        projects: document.getElementById('p-projects').value,
+        technologies: document.getElementById('p-technologies').value,
+        additional_notes: document.getElementById('p-notes').value
+      }
+    };
+
+    const response = await fetch('/api/profile', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify(profile)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Não foi possível salvar o perfil.');
+
+    feedback.textContent = 'Perfil salvo com sucesso! Suas informações estão registradas.';
+  } catch (error) {
+    feedback.textContent = error.message || 'Não foi possível salvar seu perfil.';
+  }
+});
+
+const messages = document.getElementById('messages');
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function renderMarkdown(value) {
+  const source = String(value || '')
+    .replace(/\\([*_`#>])/g, '$1');
+
+  const codeBlocks = [];
+
+  let html = escapeHtml(source).replace(
+    /```([\w-]*)\n?([\s\S]*?)```/g,
+    (_, language, code) => {
+      const token = `@@CODEBLOCK${codeBlocks.length}@@`;
+      codeBlocks.push(
+        `<pre><code>${code.trim()}</code></pre>`
+      );
+      return token;
+    }
+  );
+
+  function inlineMarkdown(text) {
+    const inlineCodes = [];
+
+    text = text.replace(/`([^`]+)`/g, (_, code) => {
+      const token = `@@INLINECODE${inlineCodes.length}@@`;
+      inlineCodes.push(`<code>${code}</code>`);
+      return token;
+    });
+
+    text = text
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/__(.+?)__/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/_(.+?)_/g, '<em>$1</em>');
+
+    inlineCodes.forEach((code, i) => {
+      text = text.replace(`@@INLINECODE${i}@@`, code);
+    });
+
+    return text;
+  }
+
+  const lines = html.split('\n');
+  const output = [];
+  let paragraph = [];
+  let listType = null;
+
+  function closeParagraph() {
+    if (paragraph.length) {
+      output.push(`<p>${paragraph.map(inlineMarkdown).join('<br>')}</p>`);
+      paragraph = [];
+    }
+  }
+
+  function closeList() {
+    if (listType) {
+      output.push(`</${listType}>`);
+      listType = null;
+    }
+  }
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      closeParagraph();
+      closeList();
+      continue;
+    }
+
+    const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
+    if (heading) {
+      closeParagraph();
+      closeList();
+      const level = heading[1].length;
+      output.push(`<h${level}>${inlineMarkdown(heading[2])}</h${level}>`);
+      continue;
+    }
+
+    const unordered = trimmed.match(/^[-*•]\s+(.+)$/);
+    const ordered = trimmed.match(/^\d+[.)]\s+(.+)$/);
+
+    if (unordered || ordered) {
+      closeParagraph();
+      const nextType = unordered ? 'ul' : 'ol';
+
+      if (listType !== nextType) {
+        closeList();
+        listType = nextType;
+        output.push(`<${listType}>`);
+      }
+
+      output.push(`<li>${inlineMarkdown((unordered || ordered)[1])}</li>`);
+      continue;
+    }
+
+    closeList();
+    paragraph.push(trimmed);
+  }
+
+  closeParagraph();
+  closeList();
+
+  let result = output.join('');
+
+  codeBlocks.forEach((block, i) => {
+    result = result.replace(`@@CODEBLOCK${i}@@`, block);
+  });
+
+  return result;
+}
+
+function add(text, kind) {
+  const el = document.createElement('div');
+  el.className = 'message ' + kind;
+
+  if (kind === 'bot') {
+    el.innerHTML = renderMarkdown(text);
+  } else {
+    el.textContent = text;
+  }
+
+  messages.appendChild(el);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function welcome() { openHome(); }
+
+async function sendMessage(e) {
+  e.preventDefault();
+  const input = document.getElementById('question');
+  const value = input.value.trim();
+  if (!value) return;
+
+  add(value, 'user');
+  input.value = '';
+  add('Pensando...', 'bot');
+  const pending = messages.lastElementChild;
+
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) throw new Error('Sua sessão expirou. Entre novamente.');
+
+    const storageKey = `elevate_active_conversation_${session.user.id}`;
+    if (!activeConversationId) activeConversationId = localStorage.getItem(storageKey);
+
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify({ message: value, conversationId: activeConversationId })
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Não consegui responder.');
+
+    pending.innerHTML = renderMarkdown(data.response || data.reply || data.answer || 'O servidor recebeu a mensagem, mas não retornou texto.');
+    activeConversationId = data.conversationId;
+    localStorage.setItem(storageKey, activeConversationId);
+  } catch (error) {
+    pending.textContent = error.message || 'Não consegui conectar ao servidor. Tente novamente.';
+  }
+  messages.scrollTop = messages.scrollHeight;
+}
+
+async function sairDaConta() {
+  if (!supabaseClient) return;
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) alert('Não foi possível sair da conta: ' + error.message);
+}
+
+iniciarSupabase();
+</script>
+</body>
+</html>

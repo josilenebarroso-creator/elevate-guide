@@ -1,0 +1,24 @@
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Dependências
+**/node_modules/
+
+# Backups
+**/*.backup*
+**/*.bak
+
+# Arquivos temporários
+**/delo
+**/t
+**/*.zip
+**/elevate-guide-update/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+**/*.log
