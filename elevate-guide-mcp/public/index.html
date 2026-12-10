@@ -114,17 +114,30 @@ h1 span{color:var(--purple)}
 </aside>
 
 <main>
-  <div id="auth-area" style="display:none;max-width:420px;margin:30px auto;padding:25px;background:white;border-radius:16px;border:1px solid #e9e7ee;width:90%">
-    <h2 id="auth-title">Acesse o Elevate Guide</h2>
-    <p id="auth-message">Entre na sua conta ou crie seu cadastro gratuito.</p>
-    <form id="auth-form">
-      <input id="auth-email" type="email" placeholder="Seu e-mail" required style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:8px 0">
-      <input id="auth-password" type="password" placeholder="Sua senha (mínimo 6 caracteres)" required minlength="6" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:8px 0">
-      <button class="send" type="submit" style="padding:12px;width:100%;margin-top:10px">Entrar</button>
-    </form>
-    <button type="button" onclick="alternarCadastro()" style="margin-top:15px;border:0;background:none;color:#6855d9;cursor:pointer">Criar uma conta</button>
-    <p id="auth-feedback" style="font-size:13px"></p>
-  </div>
+  
+<div id="auth-area" class="auth-card" style="display:none;max-width:420px;margin:30px auto;padding:30px;background:white;border-radius:20px;border:1px solid #e9e7ee;width:90%;box-shadow:0 12px 35px rgba(32,36,58,.07)">
+  <h2 id="auth-title">Acesse o Elevate Guide</h2>
+  <p id="auth-message">Entre na sua conta ou crie seu cadastro gratuito.</p>
+
+  <form id="auth-form">
+    <input id="auth-email" type="email" placeholder="Seu e-mail" required style="width:100%;box-sizing:border-box;padding:14px;border:1px solid #ddd;border-radius:10px;margin:8px 0">
+
+    <input id="auth-password" type="password" placeholder="Sua senha (mínimo 6 caracteres)" required minlength="6" style="width:100%;box-sizing:border-box;padding:14px;border:1px solid #ddd;border-radius:10px;margin:8px 0">
+
+    <button class="send" type="submit" style="padding:13px;width:100%;margin-top:12px;border-radius:10px">Entrar</button>
+  </form>
+
+  <button id="forgot-password" type="button" onclick="recuperarSenha()" style="display:block;margin:14px auto 0;border:0;background:none;color:#6855d9;cursor:pointer">
+    Esqueceu sua senha?
+  </button>
+
+  <button id="auth-toggle" type="button" onclick="alternarCadastro()" style="display:block;margin:12px auto 0;border:0;background:none;color:#6855d9;cursor:pointer">
+    Criar uma conta
+  </button>
+
+  <p id="auth-feedback" style="font-size:13px;margin-top:15px"></p>
+</div>
+
 
   <header class="topbar">
     <span>Seu espaço de desenvolvimento profissional</span>
@@ -237,6 +250,7 @@ h1 span{color:var(--purple)}
 <script>
 let supabaseClient;
 let modoCadastro = false;
+let modoRecuperacao = false;
 let activeConversationId = null;
 
 async function iniciarSupabase() {
@@ -250,10 +264,32 @@ async function iniciarSupabase() {
     const { data: { session } } = await supabaseClient.auth.getSession();
     atualizarTela(session);
 
-    supabaseClient.auth.onAuthStateChange((_event, session) => {
-      atualizarTela(session);
-      if (session) openHome();
-    });
+    
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    modoRecuperacao = true;
+    modoCadastro = false;
+
+    document.getElementById('auth-area').style.display = 'block';
+    document.querySelector('aside').style.display = 'none';
+    document.querySelector('.topbar').style.display = 'none';
+    document.querySelector('.content').style.display = 'none';
+
+    document.getElementById('auth-title').textContent = 'Crie uma nova senha';
+    document.getElementById('auth-message').textContent = 'Escolha uma nova senha para acessar sua conta.';
+    document.getElementById('auth-email').required = false;
+    document.getElementById('auth-email').style.display = 'none';    document.querySelector('#auth-form button[type="submit"]').textContent = 'Salvar nova senha';
+    document.getElementById('forgot-password').style.display = 'none';
+    document.getElementById('auth-toggle').style.display = 'none';
+    document.getElementById('auth-feedback').textContent = '';
+    return;
+  }
+
+  atualizarTela(session);
+
+  if (session && !modoRecuperacao) openHome();
+});
+
   } catch (error) {
     console.error('Erro ao iniciar Supabase:', error);
     document.getElementById('auth-area').style.display = 'block';
@@ -269,33 +305,77 @@ function atualizarTela(session) {
   document.querySelector('.content').style.display = conectado ? 'flex' : 'none';
 }
 
+async function recuperarSenha() {
+  const email = document.getElementById('auth-email').value.trim();
+  const feedback = document.getElementById('auth-feedback');
+
+  if (!email) {
+    feedback.textContent = 'Digite seu e-mail para receber o link de recuperação.';
+    document.getElementById('auth-email').focus();
+    return;
+  }
+
+  feedback.textContent = 'Enviando solicitação...';
+
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+
+    if (error) throw error;
+
+    feedback.textContent = 'Se houver uma conta associada a esse e-mail, você receberá as instruções de recuperação.';
+  } catch (error) {
+    feedback.textContent = 'Não foi possível enviar o e-mail. Tente novamente.';
+    console.error(error);
+  }
+}
+
 function alternarCadastro() {
   modoCadastro = !modoCadastro;
   document.getElementById('auth-title').textContent = modoCadastro ? 'Criar sua conta' : 'Acesse o Elevate Guide';
   document.querySelector('#auth-form button').textContent = modoCadastro ? 'Cadastrar' : 'Entrar';
   document.getElementById('auth-message').textContent = modoCadastro ? 'Comece sua jornada profissional.' : 'Entre na sua conta.';
-  document.querySelector('#auth-area button[type="button"]').textContent = modoCadastro ? 'Já tenho uma conta' : 'Criar uma conta';
-}
+document.getElementById('auth-toggle').textContent = modoCadastro ? 'Já tenho uma conta' : 'Criar uma conta';}
+
 
 document.getElementById('auth-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+
   const email = document.getElementById('auth-email').value.trim();
   const password = document.getElementById('auth-password').value;
   const feedback = document.getElementById('auth-feedback');
   feedback.textContent = 'Aguarde...';
 
-  const resultado = modoCadastro
-    ? await supabaseClient.auth.signUp({ email, password })
-    : await supabaseClient.auth.signInWithPassword({ email, password });
+  try {
+    let resultado;
 
-  if (resultado.error) {
-    feedback.textContent = resultado.error.message;
-    return;
+    if (modoRecuperacao) {
+      resultado = await supabaseClient.auth.updateUser({ password });
+
+      if (resultado.error) throw resultado.error;
+
+      feedback.textContent = 'Senha atualizada com sucesso! Você já pode acessar sua conta.';
+      modoRecuperacao = false;
+      return;
+    }
+
+    resultado = modoCadastro
+      ? await supabaseClient.auth.signUp({ email, password })
+      : await supabaseClient.auth.signInWithPassword({ email, password });
+
+    if (resultado.error) throw resultado.error;
+
+    feedback.textContent = modoCadastro
+      ? 'Cadastro realizado! Confira seu e-mail para confirmar a conta.'
+      : 'Login realizado!';
+
+  } catch (error) {
+    feedback.textContent = error.message || 'Não foi possível concluir a operação. Tente novamente.';
+    console.error('Erro na autenticação:', error);
   }
-  feedback.textContent = modoCadastro
-    ? 'Cadastro realizado! Confira seu e-mail para confirmar a conta.'
-    : 'Login realizado!';
 });
+
 
 function atualizarMenu(botao, nome) {
   document.querySelectorAll('aside nav button').forEach(item => item.classList.remove('active'));
